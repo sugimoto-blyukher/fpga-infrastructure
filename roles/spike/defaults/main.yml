@@ -1,0 +1,24 @@
+---
+spike_repository: "https://github.com/riscv-software-src/riscv-isa-sim.git"
+
+spike_version: "129eaa195093de986dda812ba283f923f6883062"
+
+spike_source_dir: /usr/local/src/riscv-isa-sim
+
+spike_build_dir: "{{ spike_source_dir }}/build/{{ spike_version }}"
+
+spike_install_root: /opt/spike
+
+spike_install_dir: "{{ spike_install_root }}/{{ spike_version }}"
+
+spike_build_jobs: 4
+
+spike_build_dependencies:
+  - build-essential
+  - git
+  - device-tree-compiler
+
+spike_configure_options:
+  - "--without-boost"
+  - "--without-boost-asio"
+  - "--without-boost-regex"

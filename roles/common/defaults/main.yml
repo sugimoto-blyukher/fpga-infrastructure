@@ -25,3 +25,4 @@ common_packages:
   - rsync
   - jq
   - tree
+  - binutils-riscv64-linux-gnu

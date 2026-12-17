@@ -1,0 +1,90 @@
+---
+- name: Install Spike build dependencies
+  ansible.builtin.apt:
+    name: "{{ spike_build_dependencies }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Clone Spike source repository
+  ansible.builtin.git:
+    repo: "{{ spike_repository }}"
+    dest: "{{ spike_source_dir }}"
+    version: "{{ spike_version }}"
+    recursive: true
+    track_submodules: false
+    update: true
+    force: false
+
+- name: Create Spike build directory
+  ansible.builtin.file:
+    path: "{{ spike_build_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Configure Spike
+  ansible.builtin.command:
+    argv: "{{ [spike_source_dir + '/configure', '--prefix=' + spike_install_dir] + spike_configure_options }}"
+    chdir: "{{ spike_build_dir }}"
+    creates: "{{ spike_build_dir }}/Makefile"
+  
+- name: Check Spike installation
+  ansible.builtin.stat:
+    path: "{{ spike_install_dir }}/.installed"
+  register: spike_installed
+
+- name: Build and install Spike
+  when:
+    - not spike_installed.stat.exists
+    - not ansible_check_mode
+  block:
+    - name: Build Spike
+      community.general.make:
+        chdir: "{{ spike_build_dir }}"
+        jobs: "{{ spike_build_jobs }}"
+
+    - name: Install Spike
+      community.general.make:
+        chdir: "{{ spike_build_dir }}"
+        target: install
+
+    - name: Verify Spike as unprivileged user
+      become: false
+      ansible.builtin.command:
+        argv:
+          - "{{ spike_install_dir }}/bin/spike"
+          - "--help"
+      changed_when: false
+
+    - name: Create installation marker
+      ansible.builtin.copy:
+        content: "{{ spike_version }}\n"
+        dest: "{{ spike_install_dir }}/.installed"
+        owner: root
+        group: root
+        mode: "0644"
+
+- name: Configure Spike symbolic links
+  when: not ansible_check_mode
+  block:
+    - name: Set current Spike version
+      ansible.builtin.file:
+        src: "{{ spike_install_dir }}"
+        dest: "{{ spike_install_root }}/current"
+        state: link
+        owner: root
+        group: root
+        follow: false
+        force: false
+
+    - name: Create Spike command link
+      ansible.builtin.file:
+        src: "{{ spike_install_root }}/current/bin/spike"
+        dest: /usr/local/bin/spike
+        state: link
+        owner: root
+        group: root
+        follow: false
+        force: false
