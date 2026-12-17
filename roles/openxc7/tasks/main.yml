@@ -1,0 +1,102 @@
+---
+- name: Create OpenXC7 installation directory
+  ansible.builtin.file:
+    path: "{{ openxc7_install_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download OpenXC7 archive
+  ansible.builtin.get_url:
+    url: "{{ openxc7_url }}"
+    dest: "{{ openxc7_archive }}"
+    checksum: "{{ openxc7_checksum }}"
+    owner: root
+    group: root
+    mode: "0644"
+    timeout: 120
+
+- name: Check OpenXC7 installation
+  ansible.builtin.stat:
+    path: "{{ openxc7_install_dir }}/.installed"
+  register: openxc7_installed
+
+- name: Install OpenXC7
+  when:
+    - not openxc7_installed.stat.exists
+    - not ansible_check_mode
+  block:
+    - name: Remove incomplete installation
+      ansible.builtin.file:
+        path: "{{ openxc7_install_dir }}"
+        state: absent
+
+    - name: Create versioned installation directory
+      ansible.builtin.file:
+        path: "{{ openxc7_install_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Extract OpenXC7 archive
+      ansible.builtin.unarchive:
+        src: "{{ openxc7_archive }}"
+        dest: "{{ openxc7_install_dir }}"
+        remote_src: true
+        extra_opts:
+          - "--no-same-owner"
+
+    - name: Verify nextpnr-xilinx executable
+      ansible.builtin.command:
+        argv:
+          - "{{ openxc7_install_dir }}/bin/nextpnr-xilinx"
+          - "--version"
+      changed_when: false
+
+    - name: Create installation marker
+      ansible.builtin.copy:
+        content: "{{ openxc7_checksum }}\n"
+        dest: "{{ openxc7_install_dir }}/.installed"
+        owner: root
+        group: root
+        mode: "0644"
+
+- name: Set OpenXC7 executable permissions
+  ansible.builtin.file:
+    path: "{{ openxc7_install_dir }}/bin/{{ item }}"
+    state: file
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - bbasm
+    - bit2fasm
+    - bitread
+    - fasm2frames
+    - nextpnr-xilinx
+    - xc7frames2bit
+    - xc7patch
+    - xc7pll
+  when: not ansible_check_mode or openxc7_installed.stat.exists
+
+- name: Set current OpenXC7 version
+  ansible.builtin.file:
+    src: "{{ openxc7_install_dir }}"
+    dest: "{{ openxc7_install_root }}/current"
+    state: link
+    owner: root
+    group: root
+    follow: false
+    force: false
+  when: not ansible_check_mode or openxc7_installed.stat.exists
+
+- name: Verify OpenXC7 as unprivileged user
+  become: false
+  ansible.builtin.command:
+    argv:
+      - "{{ openxc7_install_root }}/current/bin/nextpnr-xilinx"
+      - "--version"
+  changed_when: false
+  when: not ansible_check_mode

@@ -1,0 +1,12 @@
+---
+openxc7_version: "2026-12-15"
+
+openxc7_url: "https://github.com/openXC7/distribution/releases/download/{{ openxc7_version }}/openxc7-toolchain-linux-x86-64-{{ openxc7_version | replace('-', '') }}.tgz"
+
+openxc7_checksum: "sha256:9442005ba47a352fb2c250a6bcc5fb66d4260ad044353bc425d3aa30cfd56132"
+
+openxc7_install_root: /opt/openxc7
+
+openxc7_install_dir: "{{ openxc7_install_root }}/{{ openxc7_version }}"
+
+openxc7_archive: "{{ openxc7_install_root }}/openxc7-{{ openxc7_version }}.tgz"
