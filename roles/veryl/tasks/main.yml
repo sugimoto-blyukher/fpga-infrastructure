@@ -1,0 +1,100 @@
+---
+- name: Create Veryl installation directory
+  ansible.builtin.file:
+    path: "{{ veryl_install_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download Veryl archive
+  ansible.builtin.get_url:
+    url: "{{ veryl_url }}"
+    dest: "{{ veryl_archive }}"
+    checksum: "{{ veryl_checksum }}"
+    owner: root
+    group: root
+    mode: "0644"
+    timeout: 120
+
+- name: Check Veryl installation
+  ansible.builtin.stat:
+    path: "{{ veryl_install_dir }}/.installed"
+  register: veryl_installed
+
+- name: Install Veryl
+  when:
+    - not veryl_installed.stat.exists
+    - not ansible_check_mode
+  block:
+    - name: Remove incomplete installation
+      ansible.builtin.file:
+        path: "{{ veryl_install_dir }}"
+        state: absent
+
+    - name: Create versioned installation directory
+      ansible.builtin.file:
+        path: "{{ veryl_install_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Extract Veryl archive
+      ansible.builtin.unarchive:
+        src: "{{ veryl_archive }}"
+        dest: "{{ veryl_install_dir }}"
+        remote_src: true
+
+    - name: Set executable permissions
+      ansible.builtin.file:
+        path: "{{ veryl_install_dir }}/{{ item }}"
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - veryl
+        - veryl-ls
+        - sourcemap-resolver
+
+    - name: Verify Veryl executable
+      ansible.builtin.command:
+        argv:
+          - "{{ veryl_install_dir }}/veryl"
+          - "--version"
+      changed_when: false
+
+    - name: Create installation marker
+      ansible.builtin.copy:
+        content: "{{ veryl_checksum }}\n"
+        dest: "{{ veryl_install_dir }}/.installed"
+        owner: root
+        group: root
+        mode: "0644"
+
+- name: Configure Veryl symbolic links
+  when: not ansible_check_mode
+  block:
+    - name: Set current Veryl version
+      ansible.builtin.file:
+        src: "{{ veryl_install_dir }}"
+        dest: "{{ veryl_install_root }}/current"
+        state: link
+        owner: root
+        group: root
+        follow: false
+        force: false
+
+    - name: Create Veryl command links
+      ansible.builtin.file:
+        src: "{{ veryl_install_root }}/current/{{ item }}"
+        dest: "/usr/local/bin/{{ item }}"
+        state: link
+        owner: root
+        group: root
+        follow: false
+        force: false
+      loop:
+        - veryl
+        - veryl-ls
+        - sourcemap-resolver

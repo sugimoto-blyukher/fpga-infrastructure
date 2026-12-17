@@ -1,0 +1,12 @@
+---
+veryl_version: "0.23.0"
+
+veryl_url: "https://github.com/veryl-lang/veryl/releases/download/v{{ veryl_version }}/veryl-x86_64-linux.zip"
+
+veryl_checksum: "sha256:88508e8983112a7e4d89c4a54ff40f227bd0481f4d372a1883f20cd2ce236ac1"
+
+veryl_install_root: /opt/veryl
+
+veryl_install_dir: "{{ veryl_install_root }}/{{ veryl_version }}"
+
+veryl_archive: "{{ veryl_install_root }}/veryl-{{ veryl_version }}.zip"
