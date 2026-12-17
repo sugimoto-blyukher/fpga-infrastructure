@@ -1,0 +1,7 @@
+*.retry
+.vault_password
+.env
+.venv/
+__pycache__/
+*.log
+inventory.local.yml

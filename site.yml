@@ -1,0 +1,8 @@
+---
+- name: Configure FPGA development servers
+  hosts: fpga_servers
+  become: true
+
+  roles:
+    - common
+    - oss_cad_suite

@@ -1,0 +1,76 @@
+---
+- name: Create OSS CAD Suite installation directory
+  ansible.builtin.file:
+    path: "{{ oss_cad_suite_install_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download OSS CAD Suite archive
+  ansible.builtin.get_url:
+    url: "{{ oss_cad_suite_url }}"
+    dest: "{{ oss_cad_suite_archive }}"
+    checksum: "{{ oss_cad_suite_checksum }}"
+    owner: root
+    group: root
+    mode: "0644"
+    timeout: 120
+
+- name: Check OSS CAD Suite installation
+  ansible.builtin.stat:
+    path: "{{ oss_cad_suite_install_dir }}/.installed"
+  register: oss_cad_suite_installed
+
+- name: Install OSS CAD Suite
+  when:
+    - not oss_cad_suite_installed.stat.exists
+    - not ansible_check_mode
+  block:
+    - name: Remove incomplete installation
+      ansible.builtin.file:
+        path: "{{ oss_cad_suite_install_dir }}"
+        state: absent
+
+    - name: Create versioned installation directory
+      ansible.builtin.file:
+        path: "{{ oss_cad_suite_install_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Extract OSS CAD Suite archive
+      ansible.builtin.unarchive:
+        src: "{{ oss_cad_suite_archive }}"
+        dest: "{{ oss_cad_suite_install_dir }}"
+        remote_src: true
+        extra_opts:
+          - "--strip-components=1"
+          - "--no-same-owner"
+
+    - name: Verify Yosys executable
+      ansible.builtin.command:
+        argv:
+          - "{{ oss_cad_suite_install_dir }}/bin/yosys"
+          - "-V"
+      changed_when: false
+
+    - name: Create installation marker
+      ansible.builtin.copy:
+        content: "{{ oss_cad_suite_checksum }}\n"
+        dest: "{{ oss_cad_suite_install_dir }}/.installed"
+        owner: root
+        group: root
+        mode: "0644"
+
+- name: Set current OSS CAD Suite version
+  ansible.builtin.file:
+    src: "{{ oss_cad_suite_install_dir }}"
+    dest: "{{ oss_cad_suite_install_root }}/current"
+    state: link
+    owner: root
+    group: root
+    follow: false
+    force: false
+  when: not ansible_check_mode or oss_cad_suite_installed.stat.exists

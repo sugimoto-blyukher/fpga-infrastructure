@@ -1,0 +1,12 @@
+---
+oss_cad_suite_version: "2026-12-15"
+
+oss_cad_suite_url: "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/{{ oss_cad_suite_version }}/oss-cad-suite-linux-x64-{{ oss_cad_suite_version | replace('-', '') }}.tgz"
+
+oss_cad_suite_checksum: "sha256:e50876177d6f86a6c8b732105e4ea8e59b0516038860732548d824c2e0a88acc"
+
+oss_cad_suite_install_root: /opt/oss-cad-suite
+
+oss_cad_suite_install_dir: "{{ oss_cad_suite_install_root }}/{{ oss_cad_suite_version }}"
+
+oss_cad_suite_archive: "{{ oss_cad_suite_install_root }}/oss-cad-suite-{{ oss_cad_suite_version }}.tgz"

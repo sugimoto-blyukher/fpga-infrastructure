@@ -1,0 +1,8 @@
+all:
+  children:
+    fpga_servers:
+      hosts:
+        fpga-dev:
+          ansible_host: "100.112.74.88"
+          ansible_user: sugimoto
+          ansible_port: 22
