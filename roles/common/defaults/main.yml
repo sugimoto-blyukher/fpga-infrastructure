@@ -14,7 +14,6 @@ common_packages:
   - python3-venv
   - python3-pip
   - openssh-server
-  - qemu-guest-agent
   - tmux
   - htop
   - btop

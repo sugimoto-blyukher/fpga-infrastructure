@@ -9,11 +9,20 @@
   community.general.timezone:
     name: "{{ common_timezone }}"
 
-- name: Enable QEMU Guest Agent
-  ansible.builtin.systemd_service:
-    name: qemu-guest-agent
-    state: started
+- name: Configure QEMU Guest Agent
+  when:
+    - ansible_facts['virtualization_role'] == 'guest'
+    - ansible_facts['virtualization_type'] in ['kvm', 'qemu']
+  block:
+    - name: Install QEMU Guest Agent
+      ansible.builtin.apt:
+        name: qemu-guest-agent
+        state: present
 
+    - name: Enable QEMU Guest Agent
+      ansible.builtin.systemd_service:
+        name: qemu-guest-agent
+        state: started
 - name: Enable OpenSSH
   ansible.builtin.systemd_service:
     name: ssh
