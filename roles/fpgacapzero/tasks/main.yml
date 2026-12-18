@@ -1,0 +1,20 @@
+---
+- name: Install fpgacapZero dependencies
+  ansible.builtin.apt:
+    name: "{{ fpgacapzero_dependencies }}"
+    state: present
+
+- name: Create fpgacapZero installation directory
+  ansible.builtin.file:
+    path: "{{ fpgacapzero_install_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install fpgacapZero
+  ansible.builtin.pip:
+    name: "fpgacapzero[mcp]=={{ fpgacapzero_version }}"
+    virtualenv: "{{ fpgacapzero_install_dir }}"
+    virtualenv_command: /usr/bin/python3 -m venv
+    state: present

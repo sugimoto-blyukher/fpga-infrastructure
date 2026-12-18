@@ -1,2 +1,3 @@
 ---
 spike_build_jobs: 2
+fpga_hardware_enabled: true

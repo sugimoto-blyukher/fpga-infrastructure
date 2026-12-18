@@ -1,0 +1,10 @@
+---
+fpgacapzero_version: "0.5.2"
+
+fpgacapzero_install_root: /opt/fpgacapzero
+
+fpgacapzero_install_dir: "{{ fpgacapzero_install_root }}/{{ fpgacapzero_version }}"
+
+fpgacapzero_dependencies:
+  - python3-venv
+  - openocd

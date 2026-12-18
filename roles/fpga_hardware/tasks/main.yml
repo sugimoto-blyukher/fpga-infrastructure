@@ -1,0 +1,31 @@
+---
+- name: Configure FPGA hardware access
+  when: fpga_hardware_enabled
+  block:
+    - name: Create FPGA access group
+      ansible.builtin.group:
+        name: fpga
+        state: present
+        system: true
+
+    - name: Grant FPGA and UART access
+      ansible.builtin.user:
+        name: "{{ fpga_hardware_user }}"
+        groups:
+          - fpga
+          - dialout
+        append: true
+
+    - name: Install FPGA udev rules
+      ansible.builtin.copy:
+        src: 99-fpga.rules
+        dest: /etc/udev/rules.d/99-fpga.rules
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload FPGA udev rules
+
+    - name: Install UART testing dependencies
+      ansible.builtin.apt:
+        name: python3-serial
+        state: present

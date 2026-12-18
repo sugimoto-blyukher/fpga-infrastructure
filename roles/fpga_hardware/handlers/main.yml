@@ -1,0 +1,7 @@
+---
+- name: Reload FPGA udev rules
+  ansible.builtin.command:
+    argv:
+      - udevadm
+      - control
+      - --reload-rules

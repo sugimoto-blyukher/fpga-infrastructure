@@ -2,10 +2,12 @@
 - name: Configure FPGA development servers
   hosts: fpga_servers
   become: true
-
+  
   roles:
     - common
     - oss_cad_suite
     - veryl
     - openxc7
     - spike
+    - fpga_hardware
+    - fpgacapzero
