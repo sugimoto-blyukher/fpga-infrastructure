@@ -1,0 +1,90 @@
+---
+- name: Install system Bubblewrap
+  become: true
+  ansible.builtin.apt:
+    name: bubblewrap
+    state: present
+
+
+- name: Install Codex CLI
+  become: false
+  block:
+    - name: Create Codex directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ codex_install_root }}"
+        - "{{ codex_install_root }}/{{ codex_version }}"
+        - "{{ codex_bin_dir }}"
+        - "{{ codex_install_root }}/system-tools"
+
+    - name: Download Codex package
+      ansible.builtin.get_url:
+        url: "{{ codex_download_url }}"
+        dest: "{{ codex_install_root }}/codex-{{ codex_version }}.tar.gz"
+        checksum: "{{ codex_checksum }}"
+        mode: "0644"
+
+    - name: Extract Codex package
+      ansible.builtin.unarchive:
+        src: "{{ codex_install_root }}/codex-{{ codex_version }}.tar.gz"
+        dest: "{{ codex_install_root }}/{{ codex_version }}"
+        remote_src: true
+        creates: "{{ codex_install_root }}/{{ codex_version }}/codex-package.json"
+
+    - name: Verify Codex version
+      ansible.builtin.command:
+        argv:
+          - "{{ codex_install_root }}/{{ codex_version }}/bin/codex"
+          - --version
+      register: codex_version_result
+      changed_when: false
+      failed_when: >
+        codex_version_result.rc != 0 or
+        codex_version not in codex_version_result.stdout
+      when: not ansible_check_mode
+
+    - name: Update current Codex symlink
+      ansible.builtin.file:
+        src: "{{ codex_install_root }}/{{ codex_version }}"
+        dest: "{{ codex_install_root }}/current"
+        state: link
+
+    - name: Link system Bubblewrap
+      ansible.builtin.file:
+        src: /usr/bin/bwrap
+        dest: "{{ codex_install_root }}/system-tools/bwrap"
+        state: link
+
+    - name: Inspect existing Codex launcher
+      ansible.builtin.stat:
+        path: "{{ codex_bin_dir }}/codex"
+        follow: false
+      register: codex_launcher
+
+    - name: Remove legacy Codex symlink
+      ansible.builtin.file:
+        path: "{{ codex_bin_dir }}/codex"
+        state: absent
+      when: codex_launcher.stat.islnk | default(false)
+
+    - name: Install Codex launcher
+      ansible.builtin.template:
+        src: codex.sh.j2
+        dest: "{{ codex_bin_dir }}/codex"
+        mode: "0755"
+
+    - name: Verify system Bubblewrap sandbox
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/bwrap
+          - --unshare-user
+          - --unshare-net
+          - --ro-bind
+          - /
+          - /
+          - /bin/true
+      changed_when: false
+      when: not ansible_check_mode

@@ -1,0 +1,6 @@
+---
+neovim_veryl_plugin_repo: "https://github.com/veryl-lang/veryl.vim.git"
+
+neovim_veryl_plugin_version: "5723232687b124544ebd6b440137d9dc7aa5bc53"
+
+neovim_veryl_plugin_dir: "~/.local/share/nvim/site/pack/hdl/start/veryl.vim"

@@ -1,0 +1,6 @@
+#!/bin/bash
+# Managed by Ansible
+
+export PATH="{{ codex_install_root }}/system-tools:$PATH"
+
+exec "{{ codex_install_root }}/current/bin/codex" "$@"

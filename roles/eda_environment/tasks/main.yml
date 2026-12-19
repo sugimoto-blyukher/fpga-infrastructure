@@ -1,0 +1,25 @@
+---
+- name: Configure FPGA development environment
+  ansible.builtin.template:
+    src: fpga-eda.sh.j2
+    dest: /etc/profile.d/fpga-eda.sh
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Remove previous manual EDA configuration
+  become: false
+  ansible.builtin.replace:
+    path: ~/.bashrc
+    regexp: '^# FPGA development environment\nif \[ -r /etc/profile\.d/fpga-eda\.sh \]; then\n    source /etc/profile\.d/fpga-eda\.sh\nfi\n?'
+    replace: ''
+
+- name: Load FPGA environment in interactive Bash
+  become: false
+  ansible.builtin.blockinfile:
+    path: ~/.bashrc
+    marker: "# {mark} ANSIBLE MANAGED FPGA ENVIRONMENT"
+    block: |
+      if [ -r /etc/profile.d/fpga-eda.sh ]; then
+          source /etc/profile.d/fpga-eda.sh
+      fi

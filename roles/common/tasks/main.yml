@@ -23,6 +23,7 @@
       ansible.builtin.systemd_service:
         name: qemu-guest-agent
         state: started
+
 - name: Enable OpenSSH
   ansible.builtin.systemd_service:
     name: ssh
@@ -34,3 +35,21 @@
     name: fstrim.timer
     enabled: true
     state: started
+
+- name: Create user local bin directory
+  become: false
+  ansible.builtin.file:
+    path: ~/.local/bin
+    state: directory
+    mode: "0755"
+
+- name: Configure user local bin PATH
+  become: false
+  ansible.builtin.blockinfile:
+    path: ~/.bashrc
+    marker: "# {mark} ANSIBLE MANAGED LOCAL BIN"
+    block: |
+      case ":$PATH:" in
+          *":$HOME/.local/bin:"*) ;;
+          *) export PATH="$HOME/.local/bin:$PATH" ;;
+      esac

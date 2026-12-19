@@ -1,0 +1,4 @@
+---
+eda_environment_oss_cad_suite_root: /opt/oss-cad-suite
+eda_environment_openxc7_root: /opt/openxc7
+eda_environment_spike_root: /opt/spike

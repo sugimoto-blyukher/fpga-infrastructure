@@ -1,0 +1,47 @@
+---
+- name: Install Neovim and Git
+  ansible.builtin.apt:
+    name:
+      - neovim
+      - git
+    state: present
+
+- name: Verify Neovim version compatibility
+  ansible.builtin.command:
+    argv:
+      - nvim
+      - --headless
+      - -u
+      - NONE
+      - -c
+      - 'lua if vim.fn.has("nvim-0.11") == 0 then vim.cmd("cquit 1") end'
+      - -c
+      - qa
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Create Neovim directories
+  become: false
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - ~/.config/nvim
+    - ~/.local/share/nvim/site/pack/hdl/start
+
+- name: Install Veryl syntax plugin
+  become: false
+  ansible.builtin.git:
+    repo: "{{ neovim_veryl_plugin_repo }}"
+    dest: "{{ neovim_veryl_plugin_dir }}"
+    version: "{{ neovim_veryl_plugin_version }}"
+    force: false
+
+- name: Deploy Neovim configuration
+  become: false
+  ansible.builtin.copy:
+    src: init.lua
+    dest: ~/.config/nvim/init.lua
+    mode: "0644"
+    backup: true
