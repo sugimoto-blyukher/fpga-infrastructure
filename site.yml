@@ -2,7 +2,7 @@
 - name: Configure FPGA development servers
   hosts: fpga_servers
   become: true
-  
+
   roles:
     - common
     - oss_cad_suite
@@ -11,3 +11,7 @@
     - spike
     - fpga_hardware
     - fpgacapzero
+    - role: eda_environment
+      tags: [eda_environment]
+    - role: neovim
+      tags: [neovim]

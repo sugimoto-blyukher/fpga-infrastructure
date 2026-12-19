@@ -1,0 +1,10 @@
+# Managed by Ansible
+
+if [ -n "${BASH_VERSION:-}" ] && [ -z "${FPGA_EDA_LOADED:-}" ]; then
+    if [ -r {{ eda_environment_oss_cad_suite_root }}/current/environment ]; then
+        source {{ eda_environment_oss_cad_suite_root }}/current/environment
+
+        export PATH="{{ eda_environment_openxc7_root }}/current/bin:{{ eda_environment_spike_root }}/current/bin:$PATH"
+        export FPGA_EDA_LOADED=1
+    fi
+fi
